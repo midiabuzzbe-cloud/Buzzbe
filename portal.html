@@ -126,6 +126,15 @@ const CONFIG = {
   .blocos { margin:8px 0 0; padding-left:20px; }
   .blocos li { margin-bottom:6px; font-size:14.5px; white-space:pre-wrap; }
   .guerra { border-top:1px solid var(--linha); padding-top:10px; margin-top:10px; }
+  .leitura { background:var(--branco); border:1px solid var(--linha); border-left:4px solid var(--destaque); border-radius:12px; padding:16px 20px; font-size:15.5px; }
+  .leitura p { margin:0 0 10px; } .leitura p:last-child { margin:0; } .leitura ul, .leitura ol { margin:4px 0 10px; padding-left:22px; } .leitura li { margin-bottom:5px; }
+  .leitura .frase { font-family:'Cormorant Garamond', Georgia, serif; font-size:24px; line-height:1.25; color:var(--escuro); margin:4px 0 12px; }
+  .leitura table { width:100%; border-collapse:collapse; margin:6px 0 10px; font-size:14.5px; } .leitura th, .leitura td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--linha); vertical-align:top; } .leitura th { border-bottom:2px solid var(--destaque); }
+  .anot { display:flex; flex-direction:column; gap:10px; margin-top:8px; }
+  .anot-b { border:1px solid var(--linha); border-radius:12px; padding:12px 16px; background:var(--branco); }
+  .anot-n { font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--destaque-texto); margin-bottom:4px; }
+  .anot-t { margin:0 0 6px; font-size:16px; font-style:italic; color:var(--escuro); }
+  .anot-f { margin:4px 0 0; font-size:14px; color:var(--texto); }
   .guerra p { margin:4px 0 0; font-size:14.5px; }
   .sugestao { background:var(--claro2); border-radius:10px; padding:12px 16px; font-size:14.5px; color:var(--texto); margin-top:4px; }
   .sugestao b { color:var(--escuro); }
@@ -290,8 +299,13 @@ const CONFIG = {
   r.setProperty('--claro2', C.cores.claro2); r.setProperty('--destaque', C.cores.destaque);
   r.setProperty('--destaque-texto', C.cores.destaqueTexto);
   document.getElementById('tituloTopo').textContent = C.empresa;
+  const FT = (D.cliente || {}).fontes;
+  if (FT && FT.url) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = FT.url; document.head.append(l);
+    const st = document.createElement('style'); st.textContent = `h1,h2,.serif,.sub,.boas h1,.mod-tit,.pcard .n,.leitura .frase,.no .circ{font-family:${FT.titulo || 'Georgia'},Georgia,serif!important}body,button,input,textarea,select{font-family:${FT.texto || 'Arial'},Arial,sans-serif}`; document.head.append(st); }
+  const SEM_BRIEFING = !!C.briefing.oculto;
+  if (SEM_BRIEFING) { const ab = document.querySelector('.aba[data-aba="briefing"]'); if (ab) ab.remove(); document.querySelectorAll('.aba .n').forEach((n, i) => { n.textContent = String(i + 1); }); }
 
-  const MOVS = ['Ler a essência', 'Construir a ponte', 'Empacotar para o mercado'];
+  const MOVS = (Array.isArray((D.aplicacao || {}).movimentos) && D.aplicacao.movimentos.length) ? D.aplicacao.movimentos : ['Ler a essência', 'Construir a ponte', 'Empacotar para o mercado'];
   const NIVEL = ['Baixo', 'Médio', 'Alto'];
   const AREAS = ['Atração', 'Conversão', 'Atendimento', 'Entrega', 'Recompra'];
   const DIAS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
@@ -309,7 +323,7 @@ const CONFIG = {
   };
 
   /* ---------- conteúdo das etapas ---------- */
-  const STAGES = [
+  let STAGES = [
     { id: 1, mov: 0, semana: 'Semana 1', nome: 'Imersão', objetivo: 'Entender quem você é, o que tem de mais forte e o que, por dentro, te impede de ocupar um lugar maior.', mods: [
       { n: '1.1', nome: 'Fase de vida', conceito: 'A vida acontece em ciclos. A estratégia certa depende da fase em que você está.', base: 'Leitura da trajetória pelos marcos de vida: picos, quedas e viradas revelam padrões de decisão.', fields: [
         { type: 'chips', key: 'fase', quem: 'P', label: 'Em que fase você está hoje?', options: ['Começando', 'Crescendo', 'Estagnado', 'Recomeçando', 'Em transição'] },
@@ -475,6 +489,7 @@ const CONFIG = {
       ] }
     ] }
   ];
+  if (Array.isArray((D.aplicacao || {}).etapas) && D.aplicacao.etapas.length) STAGES = D.aplicacao.etapas;
 
   /* ---------- estado ---------- */
   const STORE = 'pincelada:' + C.empresa;
@@ -503,7 +518,7 @@ const CONFIG = {
   /* ---------- chaves e rótulos ---------- */
   function itens(f) {
     switch (f.type) {
-      case 'sub': case 'mentor': case 'pronto': case 'exemplos': case 'guerrilha': return [];
+      case 'sub': case 'mentor': case 'pronto': case 'exemplos': case 'guerrilha': case 'leitura': case 'anotada': return [];
       case 'proposta': return [[f.key + '_aval', f.label + ' · sua avaliação'], [f.key + '_ajuste', f.label + ' · ajustes', true]];
       case 'lista': return Array.from({ length: f.n }, (_, i) => [`${f.key}_${i + 1}`, `${f.label} ${i + 1}`]);
       case 'tabela': {
@@ -518,7 +533,7 @@ const CONFIG = {
   const chavesMod = m => m.fields.flatMap(itens);
   const chavesEtapa = s => s.mods.flatMap(chavesMod);
   function preenchido(k) { const v = A[k]; return Array.isArray(v) ? v.length > 0 : (v != null && String(v).trim() !== ''); }
-  const pctDe = ks0 => { const ks = ks0.filter(x => !x[2]); return ks.length ? Math.round(100 * ks.filter(([k]) => preenchido(k)).length / ks.length) : 0; };
+  const pctDe = ks0 => { const ks = ks0.filter(x => !x[2]); return ks.length ? Math.round(100 * ks.filter(([k]) => preenchido(k)).length / ks.length) : 100; };
   const pct = s => pctDe(chavesEtapa(s));
   function mostrar(k) {
     const v = A[k];
@@ -638,6 +653,20 @@ const CONFIG = {
           box.append(el('div', { class: 'lbl', style: 'margin-top:14px' }, 'Sua avaliação', badge('P')), wrap,
             el('div', { class: 'lbl', style: 'margin-top:14px' }, 'Ajustes ou comentários (opcional)', badge('P')), entrada(f.key + '_ajuste', 'O que você mudaria?', true, f.label + ' · ajustes'));
         }
+        break;
+      }
+      case 'leitura': {
+        const c = el('div', { class: 'leitura' }); c.innerHTML = f.html || '';
+        box.append(f.label ? el('div', { class: 'lbl' }, f.label, badge('M')) : '', c); break;
+      }
+      case 'anotada': {
+        box.append(el('div', { class: 'lbl' }, f.label, badge('M')),
+          (f.formato || f.objetivo) ? el('p', { class: 'dica' }, [f.formato, f.objetivo].filter(Boolean).join(' · ')) : '',
+          el('div', { class: 'anot' }, (f.blocos || []).map((b, i) => el('div', { class: 'anot-b' },
+            el('div', { class: 'anot-n' }, b.nome || ('Bloco ' + (i + 1))),
+            el('p', { class: 'anot-t' }, b.texto || ''),
+            b.funcao ? el('p', { class: 'anot-f' }, el('b', {}, 'Para que serve: '), b.funcao) : '',
+            b.como ? el('p', { class: 'anot-f' }, el('b', {}, 'Como fazer: '), b.como) : ''))));
         break;
       }
       case 'pronto': {
@@ -811,7 +840,7 @@ const CONFIG = {
     }
     SLIDES.forEach((_, j) => dots.append(el('button', { class: 'mini-dot', type: 'button', 'aria-label': 'Slide ' + (j + 1), onclick: () => mostrarSlide(j) })));
     const wrap = el('div', {},
-      el('div', { class: 'etapa-cab' }, el('div', { class: 'eyebrow' }, 'Parte 2'), el('h1', {}, 'O que vamos construir juntos'),
+      el('div', { class: 'etapa-cab' }, el('div', { class: 'eyebrow' }, SEM_BRIEFING ? 'Parte 1' : 'Parte 2'), el('h1', {}, 'O que vamos construir juntos'),
         el('p', { class: 'objetivo' }, 'A apresentação completa da sua mentoria. Use as setas para avançar.')),
       palco,
       el('div', { class: 'controles' },
@@ -843,11 +872,11 @@ const CONFIG = {
     return el('div', { class: 'boas' },
       el('div', { class: 'eyebrow' }, 'Seu portal de mentoria'),
       el('h1', {}, 'Olá, ' + C.mentorado + '.'),
-      el('p', { class: 'objetivo' }, 'Tudo da sua mentoria em um só lugar. Primeiro o seu briefing; com ele eu preparo a sua apresentação; depois vem a aplicação, etapa por etapa.'),
+      el('p', { class: 'objetivo' }, (D.cliente || {}).boasVindas || 'Tudo da sua mentoria em um só lugar. Primeiro o seu briefing; com ele eu preparo a sua apresentação; depois vem a aplicação, etapa por etapa.'),
       el('div', { class: 'portal-cards' },
-        el('a', { class: 'pcard', href: '#briefing' }, el('span', { class: 'n' }, '1'), el('h3', {}, 'Briefing'), el('p', {}, 'As perguntas que dão início a tudo. Comece por aqui.'), el('span', { class: 'pct' }, pctBriefing() + '% respondido')),
-        el('a', { class: 'pcard', href: '#apresentacao' }, el('span', { class: 'n' }, '2'), el('h3', {}, 'Apresentação'), el('p', {}, 'O que vamos construir para você, montado a partir do seu briefing.'), el('span', { class: 'pct' }, C.apresentacao.liberada ? 'Disponível' : 'Em preparação')),
-        el('a', { class: 'pcard', href: '#etapa-1' }, el('span', { class: 'n' }, '3'), el('h3', {}, 'Aplicação'), el('p', {}, 'As fichas de cada etapa, preenchidas ao longo dos 2 meses.'), el('span', { class: 'pct' }, C.aplicacao.liberada ? pa + '% preenchido' : 'Em preparação'))),
+        SEM_BRIEFING ? null : el('a', { class: 'pcard', href: '#briefing' }, el('span', { class: 'n' }, '1'), el('h3', {}, 'Briefing'), el('p', {}, 'As perguntas que dão início a tudo. Comece por aqui.'), el('span', { class: 'pct' }, pctBriefing() + '% respondido')),
+        el('a', { class: 'pcard', href: '#apresentacao' }, el('span', { class: 'n' }, SEM_BRIEFING ? '1' : '2'), el('h3', {}, 'Apresentação'), el('p', {}, SEM_BRIEFING ? 'O que vamos construir juntos, do posicionamento aos primeiros criativos.' : 'O que vamos construir para você, montado a partir do seu briefing.'), el('span', { class: 'pct' }, C.apresentacao.liberada ? 'Disponível' : 'Em preparação')),
+        el('a', { class: 'pcard', href: '#etapa-1' }, el('span', { class: 'n' }, SEM_BRIEFING ? '2' : '3'), el('h3', {}, 'Aplicação'), el('p', {}, (D.aplicacao || {}).descricao || 'As fichas de cada etapa, preenchidas ao longo dos 2 meses.'), el('span', { class: 'pct' }, C.aplicacao.liberada ? pa + '% preenchido' : 'Em preparação'))),
       el('div', { class: 'legenda' }, 'Na aplicação, cada campo mostra quem preenche:', badge('P'), badge('J'), badge('M')));
   }
   function telaAplicacaoTrancada() {
@@ -890,7 +919,7 @@ const CONFIG = {
     return el('div', {},
       el('div', { class: 'etapa-cab' }, el('div', { class: 'eyebrow' }, 'Visão geral'), el('h1', {}, 'Seu caderno completo'),
         el('p', { class: 'objetivo' }, 'Tudo o que você construiu na mentoria, em um só lugar.')),
-      el('div', { class: 'res-bloco' }, el('h3', {}, `Briefing (${pctBriefing()}%)`),
+      SEM_BRIEFING ? null : el('div', { class: 'res-bloco' }, el('h3', {}, `Briefing (${pctBriefing()}%)`),
         (() => { const ks = chavesBriefing().filter(([k]) => preenchido(k)); return ks.length ? ks.map(([k, l]) => el('p', { class: 'res-linha' }, el('b', {}, l + ' '), mostrar(k))) : el('p', { class: 'res-linha vazio' }, 'Ainda não respondido.'); })()),
       STAGES.map(s => el('div', { class: 'res-bloco' },
         el('h3', {}, `${String(s.id).padStart(2, '0')} · ${s.nome} (${pct(s)}%)`),
