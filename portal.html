@@ -57,6 +57,25 @@ const CONFIG = {
   .barra { flex:1; height:6px; background:var(--claro2); border-radius:6px; overflow:hidden; }
   .barra > div { height:100%; background:var(--destaque); width:0; transition:width .3s; }
 
+  /* ---------- planos extras do mentor ---------- */
+  @keyframes pulsa { 0%,100% { box-shadow:0 0 0 0 rgba(200,60,40,.55); } 50% { box-shadow:0 0 0 10px rgba(200,60,40,0); } }
+  @keyframes pisca { 0%,100% { opacity:1; } 50% { opacity:.35; } }
+  .alerta-plano { display:block; max-width:1080px; margin:18px auto 0; background:#B3261E; color:#fff; border-radius:14px; padding:14px 20px; text-decoration:none; font-weight:700; animation:pulsa 1.6s infinite; }
+  .alerta-plano .ponto { display:inline-block; width:10px; height:10px; border-radius:50%; background:#fff; margin-right:10px; animation:pisca 1s infinite; vertical-align:middle; }
+  .alerta-plano small { display:block; font-weight:400; opacity:.9; margin-top:2px; }
+  .aba .novo { display:inline-block; background:#B3261E; color:#fff; font-size:10.5px; font-weight:700; border-radius:999px; padding:1px 7px; margin-left:6px; animation:pisca 1s infinite; vertical-align:middle; }
+  .pcard.urgente { border:2px solid #B3261E; animation:pulsa 1.6s infinite; }
+  .pcard.urgente .n { color:#B3261E; }
+  .plano-sec ul, .plano-sec ol { margin:6px 0 10px; padding-left:22px; } .plano-sec li { margin-bottom:6px; }
+  .plano-sec p { margin:0 0 10px; }
+  .plano-destaque { background:var(--claro2); border-left:4px solid var(--destaque); border-radius:10px; padding:12px 16px; margin:4px 0 14px; white-space:pre-wrap; }
+  .plano-tab-wrap { overflow-x:auto; } .plano-tab { width:100%; border-collapse:collapse; font-size:14px; margin:6px 0 12px; }
+  .plano-tab th, .plano-tab td { text-align:left; padding:8px; border-bottom:1px solid var(--linha); vertical-align:top; } .plano-tab th { background:var(--claro2); }
+  .msg-card { background:var(--claro); border:1px solid var(--linha); border-radius:12px; padding:14px 16px; margin:0 0 12px; }
+  .msg-card .msg-cab { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  .msg-card .msg-cab b { font-size:15px; } .msg-card .quando { font-size:13px; color:var(--texto); margin:2px 0 8px; }
+  .msg-card .msg-txt { white-space:pre-wrap; background:var(--branco); border-radius:8px; padding:10px 12px; font-size:15px; margin:0; }
+  .btn-copiar { font:inherit; font-size:13px; font-weight:700; border-radius:999px; padding:6px 12px; border:1px solid var(--escuro); background:transparent; cursor:pointer; }
   details.modulo { background:var(--branco); border:1px solid var(--linha); border-radius:16px; margin-bottom:14px; }
   details.modulo > summary { list-style:none; cursor:pointer; padding:20px 24px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
   details.modulo > summary::-webkit-details-marker { display:none; }
@@ -874,6 +893,7 @@ const CONFIG = {
       el('h1', {}, 'Olá, ' + C.mentorado + '.'),
       el('p', { class: 'objetivo' }, (D.cliente || {}).boasVindas || 'Tudo da sua mentoria em um só lugar. Primeiro o seu briefing; com ele eu preparo a sua apresentação; depois vem a aplicação, etapa por etapa.'),
       el('div', { class: 'portal-cards' },
+        PLANOS.map(p => el('a', { class: 'pcard' + (p.novo ? ' urgente' : ''), href: '#plano-' + p.id }, el('span', { class: 'n' }, '!'), el('h3', {}, p.titulo), el('p', {}, p.resumo || ''), el('span', { class: 'pct' }, p.novo ? 'Novo · abra agora' : 'Abrir'))),
         SEM_BRIEFING ? null : el('a', { class: 'pcard', href: '#briefing' }, el('span', { class: 'n' }, '1'), el('h3', {}, 'Briefing'), el('p', {}, 'As perguntas que dão início a tudo. Comece por aqui.'), el('span', { class: 'pct' }, pctBriefing() + '% respondido')),
         el('a', { class: 'pcard', href: '#apresentacao' }, el('span', { class: 'n' }, SEM_BRIEFING ? '1' : '2'), el('h3', {}, 'Apresentação'), el('p', {}, SEM_BRIEFING ? 'O que vamos construir juntos, do posicionamento aos primeiros criativos.' : 'O que vamos construir para você, montado a partir do seu briefing.'), el('span', { class: 'pct' }, C.apresentacao.liberada ? 'Disponível' : 'Em preparação')),
         el('a', { class: 'pcard', href: '#etapa-1' }, el('span', { class: 'n' }, SEM_BRIEFING ? '2' : '3'), el('h3', {}, 'Aplicação'), el('p', {}, (D.aplicacao || {}).descricao || 'As fichas de cada etapa, preenchidas ao longo dos 2 meses.'), el('span', { class: 'pct' }, C.aplicacao.liberada ? pa + '% preenchido' : 'Em preparação'))),
@@ -926,16 +946,52 @@ const CONFIG = {
         (() => { const ks = chavesEtapa(s).filter(([k]) => preenchido(k)); return ks.length ? ks.map(([k, l]) => el('p', { class: 'res-linha' }, el('b', {}, l + ': '), mostrar(k))) : el('p', { class: 'res-linha vazio' }, 'Ainda não preenchida.'); })())));
   }
 
+  /* ---------- planos extras do mentor ---------- */
+  const PLANOS = (Array.isArray(D.planos) ? D.planos : []).filter(p => p && p.id && (p.liberado || window.MENTOR));
+  (function () {
+    const abas = document.querySelector('.abas-in');
+    PLANOS.forEach(p => abas.append(el('a', { class: 'aba', href: '#plano-' + p.id, 'data-aba': 'plano-' + p.id }, p.aba || p.titulo, p.novo ? el('span', { class: 'novo' }, 'NOVO') : null)));
+  })();
+  function alertasPlanos() {
+    return PLANOS.filter(p => p.novo && atual !== 'plano-' + p.id).map(p => el('a', { class: 'alerta-plano', href: '#plano-' + p.id },
+      el('span', { class: 'ponto' }), p.alerta || ('Novo: ' + p.titulo + '. Abra agora.'), p.alertaSub ? el('small', {}, p.alertaSub) : null));
+  }
+  function renderSecaoPlano(sec) {
+    const c = [];
+    if (sec.destaque) c.push(el('div', { class: 'plano-destaque' }, sec.destaque));
+    if (sec.texto) String(sec.texto).split(/\n\s*\n/).forEach(t => c.push(el('p', { style: 'white-space:pre-wrap' }, t)));
+    if (Array.isArray(sec.passos) && sec.passos.length) c.push(el('ol', {}, sec.passos.map(x => Array.isArray(x) ? el('li', {}, el('b', {}, x[0]), x[1] ? ' ' + x[1] : '') : el('li', {}, x))));
+    if (Array.isArray(sec.itens) && sec.itens.length) c.push(el('ul', {}, sec.itens.map(x => Array.isArray(x) ? el('li', {}, el('b', {}, x[0]), x[1] ? ' ' + x[1] : '') : el('li', {}, x))));
+    if (sec.tabela && Array.isArray(sec.tabela.linhas)) c.push(el('div', { class: 'plano-tab-wrap' }, el('table', { class: 'plano-tab' },
+      el('thead', {}, el('tr', {}, (sec.tabela.cab || []).map(h => el('th', {}, h)))), el('tbody', {}, sec.tabela.linhas.map(l => el('tr', {}, l.map(v => el('td', {}, v == null ? '' : String(v)))))))));
+    if (Array.isArray(sec.mensagens)) sec.mensagens.forEach(m => c.push(el('div', { class: 'msg-card' },
+      el('div', { class: 'msg-cab' }, el('b', {}, m.rotulo || ''), el('button', { class: 'btn-copiar', type: 'button', onclick: () => {
+        const ok = () => toast('Texto copiado'); try { navigator.clipboard.writeText(m.texto).then(ok, () => toast('Selecione e copie o texto')); } catch (e) { toast('Selecione e copie o texto'); } } }, 'Copiar')),
+      m.quando ? el('p', { class: 'quando' }, m.quando) : null, el('p', { class: 'msg-txt' }, m.texto || ''))));
+    if (sec.depois) String(sec.depois).split(/\n\s*\n/).forEach(t => c.push(el('p', { style: 'white-space:pre-wrap' }, t)));
+    return c;
+  }
+  function telaPlano(p) {
+    return el('div', {},
+      el('div', { class: 'etapa-cab' }, el('div', { class: 'eyebrow' }, p.eyebrow || 'Preparado pelo seu mentor'), el('h1', {}, p.titulo),
+        String(p.intro || '').split(/\n\s*\n/).filter(Boolean).map(t => el('p', { class: 'objetivo' }, t))),
+      (p.secoes || []).map((sec, i) => el('details', { class: 'modulo', open: 'open' },
+        el('summary', {}, el('span', { class: 'mod-tit' }, el('span', { class: 'mod-num' }, String(i + 1).padStart(2, '0') + ' '), sec.titulo), el('span', { class: 'mod-pct' }, el('span', { class: 'seta' }, '›'))),
+        el('div', { class: 'mod-corpo plano-sec' }, renderSecaoPlano(sec)))),
+      p.fechamento ? el('div', { class: 'mentor', style: 'margin-top:10px' }, el('div', { class: 'lbl' }, 'Do seu mentor', badge('M')), el('p', { class: 'prop-texto' }, p.fechamento)) : null);
+  }
+
   function rota() {
     const h = (location.hash || '').replace('#', '');
     const m = /^etapa-(\d)$/.exec(h);
     const s = m && STAGES.find(x => x.id === Number(m[1]));
-    atual = s ? h : (['resumo', 'apresentacao', 'briefing'].includes(h) ? h : 'inicio');
+    const pl = PLANOS.find(x => h === 'plano-' + x.id);
+    atual = s ? h : pl ? h : (['resumo', 'apresentacao', 'briefing'].includes(h) ? h : 'inicio');
     teclado = null;
     const telas = { resumo: telaResumo, apresentacao: telaApresentacao, briefing: telaBriefing, inicio: telaInicio };
     const main = document.getElementById('main');
     main.classList.toggle('largo', atual === 'apresentacao');
-    main.replaceChildren(s ? telaEtapa(s) : telas[atual]());
+    main.replaceChildren(...alertasPlanos(), s ? telaEtapa(s) : pl ? telaPlano(pl) : telas[atual]());
     const aba = s || atual === 'resumo' ? 'aplicacao' : atual;
     document.querySelectorAll('.aba').forEach(a => a.classList.toggle('on', a.getAttribute('data-aba') === aba));
     document.querySelector('nav.fluxo').hidden = aba !== 'aplicacao' || !C.aplicacao.liberada;
