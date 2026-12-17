@@ -9,3 +9,6 @@ dados/chave-publica.txt
 dados/aplicadas.json
 dados/canal-erro.txt
 default.php
+
+# Páginas próprias de clientes ficam só no servidor
+*-aplicacao.php
