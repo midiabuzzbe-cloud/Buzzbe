@@ -66,6 +66,9 @@ const CONFIG = {
   .aba .novo { display:inline-block; background:#B3261E; color:#fff; font-size:10.5px; font-weight:700; border-radius:999px; padding:1px 7px; margin-left:6px; animation:pisca 1s infinite; vertical-align:middle; }
   .pcard.urgente { border:2px solid #B3261E; animation:pulsa 1.6s infinite; }
   .pcard.urgente .n { color:#B3261E; }
+  .plano-resposta { border:2px solid #B3261E; border-radius:18px; padding:20px 20px 10px; margin:0 0 26px; background:var(--claro2); }
+  .plano-resposta > .eyebrow { color:#B3261E; } .plano-resposta h2 { font-size:32px; margin:4px 0 10px; line-height:1.1; }
+  .plano-resposta > .prop-texto { margin-bottom:10px; }
   .plano-sec ul, .plano-sec ol { margin:6px 0 10px; padding-left:22px; } .plano-sec li { margin-bottom:6px; }
   .plano-sec p { margin:0 0 10px; }
   .plano-destaque { background:var(--claro2); border-left:4px solid var(--destaque); border-radius:10px; padding:12px 16px; margin:4px 0 14px; white-space:pre-wrap; }
@@ -893,7 +896,7 @@ const CONFIG = {
       el('h1', {}, 'Olá, ' + C.mentorado + '.'),
       el('p', { class: 'objetivo' }, (D.cliente || {}).boasVindas || 'Tudo da sua mentoria em um só lugar. Primeiro o seu briefing; com ele eu preparo a sua apresentação; depois vem a aplicação, etapa por etapa.'),
       el('div', { class: 'portal-cards' },
-        PLANOS.map(p => el('a', { class: 'pcard' + (p.novo ? ' urgente' : ''), href: '#plano-' + p.id }, el('span', { class: 'n' }, '!'), el('h3', {}, p.titulo), el('p', {}, p.resumo || ''), el('span', { class: 'pct' }, p.novo ? 'Novo · abra agora' : 'Abrir'))),
+        PLANOS.map(p => el('a', { class: 'pcard' + (p.novo ? ' urgente' : ''), href: '#' + (p.local || 'plano-' + p.id) }, el('span', { class: 'n' }, '!'), el('h3', {}, p.titulo), el('p', {}, p.resumo || ''), el('span', { class: 'pct' }, p.novo ? 'Novo · abra agora' : 'Abrir'))),
         SEM_BRIEFING ? null : el('a', { class: 'pcard', href: '#briefing' }, el('span', { class: 'n' }, '1'), el('h3', {}, 'Briefing'), el('p', {}, 'As perguntas que dão início a tudo. Comece por aqui.'), el('span', { class: 'pct' }, pctBriefing() + '% respondido')),
         el('a', { class: 'pcard', href: '#apresentacao' }, el('span', { class: 'n' }, SEM_BRIEFING ? '1' : '2'), el('h3', {}, 'Apresentação'), el('p', {}, SEM_BRIEFING ? 'O que vamos construir juntos, do posicionamento aos primeiros criativos.' : 'O que vamos construir para você, montado a partir do seu briefing.'), el('span', { class: 'pct' }, C.apresentacao.liberada ? 'Disponível' : 'Em preparação')),
         el('a', { class: 'pcard', href: '#etapa-1' }, el('span', { class: 'n' }, SEM_BRIEFING ? '2' : '3'), el('h3', {}, 'Aplicação'), el('p', {}, (D.aplicacao || {}).descricao || 'As fichas de cada etapa, preenchidas ao longo dos 2 meses.'), el('span', { class: 'pct' }, C.aplicacao.liberada ? pa + '% preenchido' : 'Em preparação'))),
@@ -917,6 +920,7 @@ const CONFIG = {
         el('div', { class: 'eyebrow' }, MOVS[s.mov] + ' · ' + s.semana),
         el('h1', {}, el('span', { class: 'num' }, String(s.id).padStart(2, '0') + ' '), s.nome),
         el('p', { class: 'objetivo' }, s.objetivo)),
+      planoNaEtapa(s),
       el('div', { class: 'legenda' }, 'Quem preenche:', badge('P'), badge('J'), badge('M')),
       el('div', { class: 'barra-geral' }, el('div', { class: 'barra' }, el('div', { id: 'barraEtapa', style: `width:${pct(s)}%` })), el('span', { id: 'pctEtapa' }, pct(s) + '% preenchido')),
       s.mods.map((m, mi) => {
@@ -950,10 +954,11 @@ const CONFIG = {
   const PLANOS = (Array.isArray(D.planos) ? D.planos : []).filter(p => p && p.id && (p.liberado || window.MENTOR));
   (function () {
     const abas = document.querySelector('.abas-in');
-    PLANOS.forEach(p => abas.append(el('a', { class: 'aba', href: '#plano-' + p.id, 'data-aba': 'plano-' + p.id }, p.aba || p.titulo, p.novo ? el('span', { class: 'novo' }, 'NOVO') : null)));
+    PLANOS.filter(p => !p.local).forEach(p => abas.append(el('a', { class: 'aba', href: '#plano-' + p.id, 'data-aba': 'plano-' + p.id }, p.aba || p.titulo, p.novo ? el('span', { class: 'novo' }, 'NOVO') : null)));
   })();
   function alertasPlanos() {
-    return PLANOS.filter(p => p.novo && atual !== 'plano-' + p.id).map(p => el('a', { class: 'alerta-plano', href: '#plano-' + p.id },
+    const dest = p => p.local || ('plano-' + p.id);
+    return PLANOS.filter(p => p.novo && atual !== dest(p)).map(p => el('a', { class: 'alerta-plano', href: '#' + dest(p) },
       el('span', { class: 'ponto' }), p.alerta || ('Novo: ' + p.titulo + '. Abra agora.'), p.alertaSub ? el('small', {}, p.alertaSub) : null));
   }
   function renderSecaoPlano(sec) {
@@ -970,6 +975,15 @@ const CONFIG = {
       m.quando ? el('p', { class: 'quando' }, m.quando) : null, el('p', { class: 'msg-txt' }, m.texto || ''))));
     if (sec.depois) String(sec.depois).split(/\n\s*\n/).forEach(t => c.push(el('p', { style: 'white-space:pre-wrap' }, t)));
     return c;
+  }
+  function planoNaEtapa(s) {
+    return PLANOS.filter(p => p.local === 'etapa-' + s.id).map(p => el('div', { class: 'plano-resposta' },
+      el('div', { class: 'eyebrow' }, p.eyebrow || 'Resposta do seu mentor'), el('h2', {}, p.titulo),
+      String(p.intro || '').split(/\n\s*\n/).filter(Boolean).map(t => el('p', { class: 'prop-texto' }, t)),
+      (p.secoes || []).map((sec, i) => el('details', { class: 'modulo', open: i < 2 ? 'open' : null },
+        el('summary', {}, el('span', { class: 'mod-tit' }, el('span', { class: 'mod-num' }, String(i + 1).padStart(2, '0') + ' '), sec.titulo), el('span', { class: 'mod-pct' }, el('span', { class: 'seta' }, '›'))),
+        el('div', { class: 'mod-corpo plano-sec' }, renderSecaoPlano(sec)))),
+      p.fechamento ? el('div', { class: 'mentor', style: 'margin-top:10px' }, el('div', { class: 'lbl' }, 'Do seu mentor', badge('M')), el('p', { class: 'prop-texto' }, p.fechamento)) : null));
   }
   function telaPlano(p) {
     return el('div', {},
