@@ -192,6 +192,8 @@ const CONFIG = {
   .aba.on { background:var(--claro); color:var(--escuro); }
   .aba.on .n { color:var(--destaque-texto); }
   .aba:not(.on):hover { border-color:#4A4B53; }
+  .aba.trava, .pcard.trava { opacity:.45; cursor:not-allowed; }
+  .aviso-trava { background:#FFF4E5; border:1px solid #E8B35A; color:#5A3B00; border-radius:12px; padding:14px 16px; margin:0 0 18px; font-size:14.5px; }
   nav.fluxo[hidden] { display:none; }
   main.largo { max-width:1180px; }
   .palco { position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; border-radius:14px; box-shadow:0 1px 0 var(--linha); background:var(--escuro); }
@@ -772,6 +774,7 @@ const CONFIG = {
     f.append(el('button', { class: 'resumo-btn', type: 'button', onclick: () => { location.hash = 'resumo'; } }, 'Resumo'));
   }
   function atualizarProgresso() {
+    atualizarTravas();
     const bb = document.getElementById('barraBriefing'); if (bb) { bb.style.width = pctBriefing() + '%'; document.getElementById('pctBriefing').textContent = pctBriefing() + '% respondido'; }
     STAGES.forEach(s => {
       const p = pct(s);
@@ -811,6 +814,21 @@ const CONFIG = {
   const rotuloQ = x => (x.n === '' ? '' : x.n + '. ') + x.q;
   const chavesBriefing = () => perguntasBriefing().flatMap(([, qs]) => qs.map(x => [x.k, rotuloQ(x)]));
   const pctBriefing = () => pctDe(chavesBriefing());
+  const travado = () => !SEM_BRIEFING && !window.MENTOR && pctBriefing() < 100;
+  const faltam = () => chavesBriefing().filter(x => !x[2] && !preenchido(x[0])).length;
+  let avisoTrava = false;
+  function atualizarTravas() {
+    const t = travado();
+    document.querySelectorAll('.aba[data-aba="apresentacao"], .aba[data-aba="aplicacao"]').forEach(a => {
+      a.classList.toggle('trava', t);
+      let c = a.querySelector('.cad'); if (t && !c) a.append(el('span', { class: 'cad' }, ' 🔒')); if (!t && c) c.remove();
+    });
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]'); if (!a || !travado()) return;
+    const h = a.getAttribute('href');
+    if (h === '#apresentacao' || h === '#resumo' || /^#etapa-/.test(h)) { e.preventDefault(); avisoTrava = true; if (location.hash === '#briefing') rota(); else location.hash = 'briefing'; }
+  }, true);
   function trocar(html) {
     const ap = C.apresentacao || {};
     return html.split('[Nome da empresa]').join(C.empresa).split('[Nome do mentorado]').join(C.mentorado)
@@ -881,6 +899,7 @@ const CONFIG = {
     return el('div', {},
       el('div', { class: 'etapa-cab' }, el('div', { class: 'eyebrow' }, 'Parte 1' + (C.briefing.subtitulo ? ' · ' + C.briefing.subtitulo : '')), el('h1', {}, C.briefing.titulo || 'Briefing'),
         (C.briefing.introducao ? String(C.briefing.introducao).split(/\n\s*\n/) : ['O ponto de partida de tudo. Com as suas respostas, eu estudo o seu negócio e preparo a sua apresentação e o seu planejamento. Leva cerca de 30 minutos; números podem ser aproximados.']).map(t => el('p', { class: 'objetivo' }, t))),
+      travado() && avisoTrava ? el('div', { class: 'aviso-trava' }, `🔒 A Apresentação e a Aplicação são liberadas quando o briefing estiver 100% respondido. Faltam ${faltam()} ${faltam() === 1 ? 'resposta' : 'respostas'}.`) : '',
       el('div', { class: 'barra-geral' }, el('div', { class: 'barra' }, el('div', { id: 'barraBriefing', style: `width:${pctBriefing()}%` })), el('span', { id: 'pctBriefing' }, pctBriefing() + '% respondido')),
       perguntasBriefing().map(([parte, qs], pi) => el('div', { class: 'parte' }, el('h2', {}, Array.isArray(C.briefing.perguntas) && C.briefing.perguntas.length && /^\d/.test(parte) ? parte : `${pi + 1} · ${parte}`),
         qs.map(x => el('div', { class: 'campo' }, el('div', { class: 'lbl' }, rotuloQ(x)), x.dica ? el('p', { class: 'dica', style: 'white-space:pre-wrap' }, x.dica) : '', entrada(x.k, '', true, x.q))))),
@@ -898,8 +917,8 @@ const CONFIG = {
       el('div', { class: 'portal-cards' },
         PLANOS.map(p => el('a', { class: 'pcard' + (p.novo ? ' urgente' : ''), href: '#' + (p.local || 'plano-' + p.id) }, el('span', { class: 'n' }, '!'), el('h3', {}, p.titulo), el('p', {}, p.resumo || ''), el('span', { class: 'pct' }, p.novo ? 'Novo · abra agora' : 'Abrir'))),
         SEM_BRIEFING ? null : el('a', { class: 'pcard', href: '#briefing' }, el('span', { class: 'n' }, '1'), el('h3', {}, 'Briefing'), el('p', {}, 'As perguntas que dão início a tudo. Comece por aqui.'), el('span', { class: 'pct' }, pctBriefing() + '% respondido')),
-        el('a', { class: 'pcard', href: '#apresentacao' }, el('span', { class: 'n' }, SEM_BRIEFING ? '1' : '2'), el('h3', {}, 'Apresentação'), el('p', {}, SEM_BRIEFING ? 'O que vamos construir juntos, do posicionamento aos primeiros criativos.' : 'O que vamos construir para você, montado a partir do seu briefing.'), el('span', { class: 'pct' }, C.apresentacao.liberada ? 'Disponível' : 'Em preparação')),
-        el('a', { class: 'pcard', href: '#etapa-1' }, el('span', { class: 'n' }, SEM_BRIEFING ? '2' : '3'), el('h3', {}, 'Aplicação'), el('p', {}, (D.aplicacao || {}).descricao || 'As fichas de cada etapa, preenchidas ao longo dos 2 meses.'), el('span', { class: 'pct' }, C.aplicacao.liberada ? pa + '% preenchido' : 'Em preparação'))),
+        el('a', { class: 'pcard' + (travado() ? ' trava' : ''), href: '#apresentacao' }, el('span', { class: 'n' }, SEM_BRIEFING ? '1' : '2'), el('h3', {}, 'Apresentação'), el('p', {}, SEM_BRIEFING ? 'O que vamos construir juntos, do posicionamento aos primeiros criativos.' : 'O que vamos construir para você, montado a partir do seu briefing.'), el('span', { class: 'pct' }, travado() ? '🔒 Libera após o briefing' : C.apresentacao.liberada ? 'Disponível' : 'Em preparação')),
+        el('a', { class: 'pcard' + (travado() ? ' trava' : ''), href: '#etapa-1' }, el('span', { class: 'n' }, SEM_BRIEFING ? '2' : '3'), el('h3', {}, 'Aplicação'), el('p', {}, (D.aplicacao || {}).descricao || 'As fichas de cada etapa, preenchidas ao longo dos 2 meses.'), el('span', { class: 'pct' }, travado() ? '🔒 Libera após o briefing' : C.aplicacao.liberada ? pa + '% preenchido' : 'Em preparação'))),
       el('div', { class: 'legenda' }, 'Na aplicação, cada campo mostra quem preenche:', badge('P'), badge('J'), badge('M')));
   }
   function telaAplicacaoTrancada() {
@@ -996,7 +1015,9 @@ const CONFIG = {
   }
 
   function rota() {
-    const h = (location.hash || '').replace('#', '');
+    let h = (location.hash || '').replace('#', '');
+    if (travado() && (h === 'apresentacao' || h === 'resumo' || /^etapa-/.test(h))) { avisoTrava = true; h = 'briefing'; history.replaceState(null, '', '#briefing'); }
+    if (h !== 'briefing') avisoTrava = false;
     const m = /^etapa-(\d)$/.exec(h);
     const s = m && STAGES.find(x => x.id === Number(m[1]));
     const pl = PLANOS.find(x => h === 'plano-' + x.id);
@@ -1009,6 +1030,7 @@ const CONFIG = {
     const aba = s || atual === 'resumo' ? 'aplicacao' : atual;
     document.querySelectorAll('.aba').forEach(a => a.classList.toggle('on', a.getAttribute('data-aba') === aba));
     document.querySelector('nav.fluxo').hidden = aba !== 'aplicacao' || !C.aplicacao.liberada;
+    atualizarTravas();
     renderFluxo();
     const ativo = document.querySelector('.no.ativa'); if (ativo) ativo.scrollIntoView({ block: 'nearest', inline: 'center' });
     window.scrollTo(0, 0);
