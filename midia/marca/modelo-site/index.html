@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>[Nome da marca] · Botas para quem vive a estrada</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;1,700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{--noite:#12110F;--asfalto:#1F1D1A;--creme:#F7EFDC;--farol:#FF7A2B;--po:#B9AE9A}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--noite);color:var(--creme);font:400 17px/1.55 Barlow,Arial,sans-serif}
+h1,h2{font-family:"Barlow Condensed",Impact,sans-serif;font-style:italic;font-weight:700;line-height:.95;margin:0;text-wrap:balance;text-transform:uppercase}
+h2{font-size:clamp(38px,7vw,64px)}em{color:var(--farol);font-style:inherit}p{margin:0}img{display:block;width:100%}
+.modelo{background:var(--farol);color:var(--noite);text-align:center;font-weight:600;font-size:14px;padding:8px 16px}
+header{position:absolute;z-index:2;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px clamp(18px,5vw,64px);font:600 20px "Barlow Condensed",sans-serif}
+header a{color:inherit}
+.hero{position:relative;min-height:min(88vh,820px);display:flex;align-items:flex-end;padding:110px clamp(18px,5vw,64px) 44px;overflow:hidden}
+.hero img{position:absolute;inset:0;height:100%;object-fit:cover;object-position:60% 72%}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,17,15,.55),rgba(18,17,15,0) 30%,rgba(18,17,15,.2) 50%,rgba(18,17,15,.94))}
+.hero div{position:relative;z-index:1;max-width:680px}.hero h1{font-size:clamp(60px,14vw,128px)}.hero p{margin:14px 0 22px;font-size:19px;max-width:34ch}
+.btn{display:inline-block;border:0;background:var(--farol);color:var(--noite);font:700 21px "Barlow Condensed",sans-serif;padding:15px 26px;border-radius:4px;text-decoration:none;cursor:pointer;text-align:center}
+.btn:hover{background:#ff9450}:focus-visible{outline:3px solid var(--creme);outline-offset:3px}
+section{padding:72px clamp(18px,5vw,64px)}.dentro{max-width:1120px;margin:0 auto}
+.detalhes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}.detalhes img{aspect-ratio:4/5;object-fit:cover;border-radius:4px}.detalhes b{display:block;margin-top:12px;font:600 24px "Barlow Condensed",sans-serif}.detalhes span{color:var(--po)}
+.compra{background:var(--creme);color:var(--noite)}.compra .dentro{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}.compra img{mix-blend-mode:multiply}
+.preco{font:600 40px "Barlow Condensed",sans-serif;margin:10px 0 18px}.rot{font-weight:600;margin:18px 0 8px}
+.nums{display:flex;flex-wrap:wrap;gap:8px}.nums button{width:52px;height:52px;border:2px solid var(--noite);background:none;border-radius:4px;font:600 21px "Barlow Condensed",sans-serif;cursor:pointer;color:inherit}.nums button[aria-pressed=true]{background:var(--noite);color:var(--creme)}
+.cupom{display:flex;gap:8px;max-width:360px}.cupom input{flex:1;min-width:0;font:600 18px Barlow,sans-serif;text-transform:uppercase;padding:12px;border:2px solid var(--noite);background:#fff;border-radius:4px;color:var(--noite)}.cupom button{border:2px solid var(--noite);background:none;font:600 17px Barlow,sans-serif;padding:0 16px;border-radius:4px;cursor:pointer;color:inherit}
+.compra .btn{width:100%;max-width:360px;margin-top:22px}.aviso{min-height:1.55em;font-weight:600;margin-top:8px}.previa{white-space:pre-wrap;background:#fff;border-left:5px solid var(--farol);padding:14px 16px;margin-top:16px;max-width:360px;font-size:15.5px}
+.faixa{position:relative;padding:0;min-height:440px;display:flex;align-items:center}.faixa img{position:absolute;inset:0;height:100%;object-fit:cover;object-position:50% 45%}.faixa:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,17,15,.9),rgba(18,17,15,.15) 75%)}.faixa div{position:relative;z-index:1;padding:56px clamp(18px,5vw,64px);max-width:640px}.faixa p{margin-top:16px;font-size:19px}
+.info{background:var(--asfalto)}.info .dentro{display:grid;grid-template-columns:1fr 1fr;gap:44px}.info table{width:100%;border-collapse:collapse;margin-top:18px}.info td{padding:9px 0;border-bottom:1px solid #3b3732}.info td+td{text-align:right;color:var(--po)}.info p{margin-top:16px;color:#ded4c1}
+footer{padding:36px clamp(18px,5vw,64px);color:var(--po);font-size:15px}footer .dentro{display:flex;flex-wrap:wrap;gap:8px 28px}
+@media(max-width:760px){.detalhes{gap:10px}.detalhes b{font-size:19px}.detalhes span{font-size:14.5px;line-height:1.35;display:block}.compra .dentro,.info .dentro{grid-template-columns:1fr;gap:28px}section{padding:54px 18px}.faixa{padding:0}.hero{min-height:84vh}.faixa:after{background:rgba(18,17,15,.62)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="modelo">Site de exemplo. Troque tudo o que está entre [colchetes].</div>
+<div style="position:relative"><header><span>[Nome da marca]</span><a href="#comprar">Comprar</a></header>
+<div class="hero"><img src="serra.jpg" alt="Motociclista de costas em um mirante da serra, com a moto ao lado e a bota nos pés"><div><h1>Da estrada <em>pra rua.</em></h1><p>A bota de quem desce da moto e continua sendo quem é.</p><a class="btn" href="#comprar">Escolher minha numeração</a></div></div></div>
+<section><div class="dentro"><h2>Feita para <em>aparecer.</em></h2><div class="detalhes">
+<div><img src="argola.jpg" alt="Argola de metal com três tiras e rebites" loading="lazy"><b>Argola e rebites</b><span>Três tiras, seis rebites.</span></div>
+<div><img src="ziper.jpg" alt="Zíper lateral da bota" loading="lazy"><b>Zíper lateral</b><span>Facilita na hora de calçar.</span></div>
+<div><img src="solado.jpg" alt="Solado com relevos profundos" loading="lazy"><b>Solado tratorado</b><span>Relevos profundos na sola.</span></div></div></div></section>
+<section class="compra" id="comprar"><div class="dentro"><img src="bota.jpg" alt="Bota preta de cano curto, vista de lado"><div><h2>[Nome da bota]</h2><p class="preco">R$ [preço]</p>
+<p class="rot" id="rn">Qual é o seu número?</p><div class="nums" role="group" aria-labelledby="rn"></div>
+<p class="rot"><label for="cup">Cupom do parceiro</label></p><div class="cupom"><input id="cup" autocomplete="off" placeholder="Ex.: SERRA10"><button type="button" id="aplicar">Aplicar</button></div><p class="aviso" id="aviso" role="status"></p>
+<button class="btn" type="button" id="pedir">Pedir pelo WhatsApp</button><div class="previa" id="previa" hidden></div></div></div></section>
+<section class="faixa"><img src="estrada.jpg" alt="Motociclista fazendo uma curva de serra" loading="lazy"><div><h2>Tem gente que viaja. <em>Tem gente que é da estrada.</em></h2><p>A gente faz bota para a segunda turma.</p></div></section>
+<section class="info"><div class="dentro"><div><h2>Medidas</h2><table><tbody id="med"></tbody></table><p>Meça o pé do calcanhar ao dedo maior. Ficou em dúvida? Chame no WhatsApp antes de comprar.</p></div><div><h2>Troca sem enrolação</h2><p>Você pode desistir da compra em até 7 dias depois de receber. Para trocar o número, chame no WhatsApp.</p><p>Garantia de [prazo] contra defeito de fabricação. Vai com nota fiscal.</p><p>Bota de estilo para moto e cidade. Não substitui equipamento de proteção.</p></div></div></section>
+<footer><div class="dentro"><span>[Razão social] · CNPJ [número]</span><span>[Endereço completo]</span><span>[E-mail] · [WhatsApp]</span></div></footer>
+<script>
+/* ===== MUDE SÓ AQUI ===== */
+const WHATSAPP = '';                       // só números, com 55 e DDD. Ex.: 5541999999999
+const BOTA = '[Nome da bota]';
+const NUMEROS = [38, 39, 40, 41, 42, 43];  // tire o número que acabou
+const CUPONS = { SERRA10: 10 };            // nome do cupom: porcentagem de desconto
+/* ======================== */
+let num = null, cup = '';
+const $ = s => document.querySelector(s), nums = $('.nums');
+NUMEROS.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', 'false'); b.onclick = () => { num = n; nums.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); }; nums.append(b); $('#med').insertAdjacentHTML('beforeend', `<tr><td>${n}</td><td>[xx] cm</td></tr>`); });
+function aplicar() { const c = $('#cup').value.trim().toUpperCase(); cup = CUPONS[c] ? c : ''; $('#aviso').textContent = !c ? '' : cup ? `Cupom ${c}: ${CUPONS[c]}% de desconto.` : 'Esse cupom não existe ou acabou.'; }
+$('#aplicar').onclick = aplicar;
+const daUrl = new URLSearchParams(location.search).get('cupom'); if (daUrl) { $('#cup').value = daUrl; aplicar(); }
+$('#pedir').onclick = () => {
+  if (!num) { $('#aviso').textContent = 'Escolha o seu número primeiro.'; return; }
+  const t = `Olá! Quero a bota ${BOTA}, número ${num}.` + (cup ? `\nCupom: ${cup}` : '') + '\nPode me passar o valor com frete?';
+  if (WHATSAPP) location.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(t);
+  else { $('#previa').hidden = false; $('#previa').textContent = 'Mensagem que chega para você:\n\n' + t; }
+};
+</script>
+</body></html>

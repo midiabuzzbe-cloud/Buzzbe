@@ -925,7 +925,7 @@ const CONFIG = {
       el('h1', {}, 'Olá, ' + C.mentorado + '.'),
       el('p', { class: 'objetivo' }, (D.cliente || {}).boasVindas || 'Tudo da sua mentoria em um só lugar. Primeiro o seu briefing; com ele eu preparo a sua apresentação; depois vem a aplicação, etapa por etapa.'),
       el('div', { class: 'portal-cards' },
-        PLANOS.map(p => el('a', { class: 'pcard' + (p.novo ? ' urgente' : ''), href: '#' + (p.local || 'plano-' + p.id) }, el('span', { class: 'n' }, '!'), el('h3', {}, p.titulo), el('p', {}, p.resumo || ''), el('span', { class: 'pct' }, (p.novo ? 'Novo · abra agora' : 'Abrir') + (tarefasPlano(p).length ? ' · ' + contaTarefas(tarefasPlano(p)) + ' tarefas' : '')))),
+        PLANOS.map(p => el('a', { class: 'pcard' + (p.novo ? ' urgente' : ''), href: '#' + (p.local || 'plano-' + p.id), onclick: () => { irParaPlano = p.id; } }, el('span', { class: 'n' }, '!'), el('h3', {}, p.titulo), el('p', {}, p.resumo || ''), el('span', { class: 'pct' }, (p.novo ? 'Novo · abra agora' : 'Abrir') + (tarefasPlano(p).length ? ' · ' + contaTarefas(tarefasPlano(p)) + ' tarefas' : '')))),
         SEM_BRIEFING ? null : el('a', { class: 'pcard', href: '#briefing' }, el('span', { class: 'n' }, '1'), el('h3', {}, 'Briefing'), el('p', {}, 'As perguntas que dão início a tudo. Comece por aqui.'), el('span', { class: 'pct' }, pctBriefing() + '% respondido')),
         el('a', { class: 'pcard' + (travado() ? ' trava' : ''), href: '#apresentacao' }, el('span', { class: 'n' }, SEM_BRIEFING ? '1' : '2'), el('h3', {}, 'Apresentação'), el('p', {}, SEM_BRIEFING ? 'O que vamos construir juntos, do posicionamento aos primeiros criativos.' : 'O que vamos construir para você, montado a partir do seu briefing.'), el('span', { class: 'pct' }, travado() ? '🔒 Libera após o briefing' : C.apresentacao.liberada ? 'Disponível' : 'Em preparação')),
         el('a', { class: 'pcard' + (travado() ? ' trava' : ''), href: '#etapa-1' }, el('span', { class: 'n' }, SEM_BRIEFING ? '2' : '3'), el('h3', {}, 'Aplicação'), el('p', {}, (D.aplicacao || {}).descricao || 'As fichas de cada etapa, preenchidas ao longo dos 2 meses.'), el('span', { class: 'pct' }, travado() ? '🔒 Libera após o briefing' : C.aplicacao.liberada ? pa + '% preenchido' : 'Em preparação'))),
@@ -987,7 +987,7 @@ const CONFIG = {
   })();
   function alertasPlanos() {
     const dest = p => p.local || ('plano-' + p.id);
-    return PLANOS.filter(p => p.novo && atual !== dest(p)).map(p => el('a', { class: 'alerta-plano', href: '#' + dest(p) },
+    return PLANOS.filter(p => p.novo && atual !== dest(p)).map(p => el('a', { class: 'alerta-plano', href: '#' + dest(p), onclick: () => { irParaPlano = p.id; } },
       el('span', { class: 'ponto' }), p.alerta || ('Novo: ' + p.titulo + '. Abra agora.'), p.alertaSub ? el('small', {}, p.alertaSub) : null));
   }
   // tarefas que o mentorado marca: ficam salvas nas respostas dele
@@ -1014,9 +1014,9 @@ const CONFIG = {
     const box = el('div', {});
     const desenhar = () => {
       const n = Math.min(200, Number(val(pl.id + '_n')) || pl.linhas || 3);
-      box.replaceChildren(...Array.from({ length: n }, (_, i) => el('div', { class: 'placar' }, entrada(`${pl.id}_${i + 1}_nome`, 'Bota ' + (i + 1) + ': modelo e cor', false),
+      box.replaceChildren(...Array.from({ length: n }, (_, i) => el('div', { class: 'placar' }, entrada(`${pl.id}_${i + 1}_nome`, (pl.item || 'Bota') + ' ' + (i + 1) + ': ' + (pl.dica || 'modelo e cor'), false),
         el('div', { class: 'placar-g' }, pl.colunas.map((c, j) => caixa(`${pl.id}_${i + 1}_${j + 1}`, el('span', {}, c)))))),
-        el('button', { class: 'btn sec', type: 'button', onclick: () => { set(pl.id + '_n', String(n + 1)); desenhar(); } }, '+ Adicionar outra bota'));
+        el('button', { class: 'btn sec', type: 'button', onclick: () => { set(pl.id + '_n', String(n + 1)); desenhar(); } }, pl.botao || '+ Adicionar outra bota'));
     };
     desenhar(); return box;
   }
@@ -1034,6 +1034,24 @@ const CONFIG = {
     fazer();
     return el('div', {}, el('div', { class: 'calc' }, campos), el('div', { class: 'plano-tab-wrap' }, el('table', { class: 'plano-tab' }, el('thead', {}, el('tr', {}, ['Onde', 'Taxas', 'Sobra para você'].map(h => el('th', {}, h)))), corpo)));
   }
+  function calculadoraCupom(k) {
+    const cs = [['preco', 'Preço no site (R$)', '359,90'], ['custo', 'Custo da bota (R$)', '200'], ['desc', 'Desconto do cupom (%)', '10'], ['com', 'Comissão do parceiro (%)', '10'], ['imposto', 'Imposto (%)', '6'], ['pag', 'Taxa do pagamento (%)', '5'], ['caixa', 'Embalagem e outros (R$)', '5'], ['pares', 'Botas dadas aos parceiros', '5']];
+    const num = (c, pad) => { const t = String(val(k + c) || pad).replace(/[^0-9.,]/g, ''); return Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t) || 0; };
+    const corpo = el('tbody', {}); const rs = v => 'R$ ' + v.toFixed(2).replace('.', ',');
+    const fazer = () => {
+      const v = Object.fromEntries(cs.map(([c, , d]) => [c, num(c, d)])), pago = v.preco * (1 - v.desc / 100);
+      const sobra = pago - pago * (v.com + v.imposto + v.pag) / 100 - v.custo - v.caixa, inv = v.pares * (v.custo + v.caixa);
+      corpo.replaceChildren(...[['O cliente paga', rs(pago)], ['O parceiro recebe', rs(pago * v.com / 100)], ['Sobra para você em cada venda', rs(sobra)], ['Valor das botas entregues', rs(inv)], ['Vendas com cupom para pagar as botas entregues', sobra > 0 ? String(Math.ceil(inv / sobra)) : 'Não paga: aumente o preço ou diminua o desconto']].map(([a, b], i) => el('tr', {}, el('td', {}, a), el('td', { style: 'font-weight:700' + (i < 4 ? ';white-space:nowrap' : '') + (i === 2 ? ';color:' + (sobra > 0 ? '#1F6B3A' : '#B3261E') : '') }, b))));
+    };
+    const campos = cs.map(([c, r, d]) => { const e = entrada(k + c, d, false, r); e.inputMode = 'decimal'; e.addEventListener('input', fazer); return el('label', {}, r, e); });
+    fazer();
+    return el('div', {}, el('div', { class: 'calc' }, campos), el('div', { class: 'plano-tab-wrap' }, el('table', { class: 'plano-tab' }, corpo)));
+  }
+  let irParaPlano = null;
+  function abrirPlano(id) { const n = document.getElementById('bloco-' + id); if (n) n.scrollIntoView({ block: 'start' }); }
+  function indicePlanos(ps) {
+    return ps.length < 2 ? null : el('div', { class: 'plano-links' }, ps.map((p, i) => el('a', { href: '#' + p.local, onclick: e => { e.preventDefault(); abrirPlano(p.id); } }, (i + 1) + '. ' + (p.aba || p.titulo))));
+  }
   function renderSecaoPlano(sec) {
     const c = [];
     if (sec.sub) c.push(el('div', { class: 'plano-sub' }, sec.sub));
@@ -1045,6 +1063,7 @@ const CONFIG = {
     if (Array.isArray(sec.videos)) c.push(el('div', { class: 'plano-videos' }, sec.videos.map(v => el('figure', { class: 'plano-fig' }, el('video', { src: v.src, poster: v.poster, controls: '', playsinline: '', preload: 'none', width: 720, height: 1280, 'aria-label': v.legenda || 'Vídeo de exemplo' }), v.legenda ? el('figcaption', {}, v.legenda) : null))));
     if (Array.isArray(sec.imagens)) sec.imagens.forEach(g => c.push(el('figure', { class: 'plano-fig' }, el('img', { src: g.src, alt: g.alt || '', loading: 'lazy', width: g.w, height: g.h }), g.legenda ? el('figcaption', {}, g.legenda) : null)));
     if (sec.calculadora) c.push(calculadora(sec.calculadora));
+    if (sec.calculadoraCupom) c.push(calculadoraCupom(sec.calculadoraCupom));
     if (sec.placar) c.push(placar(sec.placar));
     if (sec.tabela && Array.isArray(sec.tabela.linhas)) c.push(el('div', { class: 'plano-tab-wrap' }, el('table', { class: 'plano-tab' },
       el('thead', {}, el('tr', {}, (sec.tabela.cab || []).map(h => el('th', {}, h)))), el('tbody', {}, sec.tabela.linhas.map(l => el('tr', {}, l.map(v => el('td', {}, v == null ? '' : String(v)))))))));
@@ -1058,14 +1077,15 @@ const CONFIG = {
     return c;
   }
   function planoNaEtapa(s) {
-    return PLANOS.filter(p => p.local === 'etapa-' + s.id).map(p => el('div', { class: 'plano-resposta' },
+    const ps = PLANOS.filter(p => p.local === 'etapa-' + s.id);
+    return [indicePlanos(ps)].concat(ps.map(p => el('div', { class: 'plano-resposta', id: 'bloco-' + p.id },
       el('div', { class: 'eyebrow' }, p.eyebrow || 'Resposta do seu mentor'), el('h2', {}, p.titulo),
       String(p.intro || '').split(/\n\s*\n/).filter(Boolean).map(t => el('p', { class: 'prop-texto' }, t)),
       barraPlano(p),
       (p.secoes || []).map((sec, i) => el('details', { class: 'modulo', open: i < (p.abertas == null ? 2 : p.abertas) ? 'open' : null },
         el('summary', {}, el('span', { class: 'mod-tit' }, el('span', { class: 'mod-num' }, String(i + 1).padStart(2, '0') + ' '), sec.titulo), el('span', { class: 'mod-pct' }, numTarefas(sec), el('span', { class: 'seta' }, '›'))),
         el('div', { class: 'mod-corpo plano-sec' }, renderSecaoPlano(sec)))),
-      p.fechamento ? el('div', { class: 'mentor', style: 'margin-top:10px' }, el('div', { class: 'lbl' }, 'Do seu mentor', badge('M')), el('p', { class: 'prop-texto' }, p.fechamento)) : null));
+      p.fechamento ? el('div', { class: 'mentor', style: 'margin-top:10px' }, el('div', { class: 'lbl' }, 'Do seu mentor', badge('M')), el('p', { class: 'prop-texto' }, p.fechamento)) : null)));
   }
   function telaPlano(p) {
     return el('div', {},
@@ -1098,6 +1118,7 @@ const CONFIG = {
     renderFluxo();
     const ativo = document.querySelector('.no.ativa'); if (ativo) ativo.scrollIntoView({ block: 'nearest', inline: 'center' });
     window.scrollTo(0, 0);
+    if (irParaPlano) { const id = irParaPlano; irParaPlano = null; setTimeout(() => abrirPlano(id), 60); }
   }
   window.addEventListener('hashchange', rota);
   rota();
