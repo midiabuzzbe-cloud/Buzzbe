@@ -74,6 +74,16 @@ const CONFIG = {
   .plano-destaque { background:var(--claro2); border-left:4px solid var(--destaque); border-radius:10px; padding:12px 16px; margin:4px 0 14px; white-space:pre-wrap; }
   .plano-tab-wrap { overflow-x:auto; } .plano-tab { width:100%; border-collapse:collapse; font-size:14px; margin:6px 0 12px; }
   .plano-tab th, .plano-tab td { text-align:left; padding:8px; border-bottom:1px solid var(--linha); vertical-align:top; } .plano-tab th { background:var(--claro2); }
+  .plano-sec .plano-check { list-style:none; margin:6px 0 14px; padding:0; } .plano-sec .plano-check li { margin:0; }
+  .plano-check label { display:flex; gap:12px; align-items:flex-start; padding:12px 4px; border-bottom:1px solid var(--linha); cursor:pointer; }
+  .plano-check input, .placar input[type=checkbox] { width:24px; height:24px; flex:none; margin:0; accent-color:var(--destaque); cursor:pointer; }
+  .plano-check small { display:block; font-size:14.5px; color:var(--texto); margin-top:2px; white-space:pre-wrap; } .plano-check input:checked + span b { opacity:.6; text-decoration:line-through; }
+  .plano-sub { font-family:'Cormorant Garamond', Georgia, serif; font-size:23px; font-weight:700; line-height:1.15; margin:22px 0 8px; }
+  .plano-fig { margin:8px 0 16px; } .plano-fig img, .plano-fig video { display:block; width:100%; max-width:480px; height:auto; border-radius:14px; border:1px solid var(--linha); background:var(--claro2); } .plano-fig figcaption { font-size:13.5px; color:var(--texto); margin-top:6px; }
+  .plano-videos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; max-width:560px; }
+  .plano-links { display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 14px; } .plano-links a { background:var(--escuro); color:var(--claro); text-decoration:none; border-radius:999px; padding:10px 16px; font-weight:700; font-size:14px; }
+  .placar { background:var(--claro); border:1px solid var(--linha); border-radius:14px; padding:14px; margin-bottom:12px; } .placar-g { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 12px; margin-top:10px; } .placar-g label { display:flex; gap:10px; align-items:center; padding:7px 0; font-size:14.5px; cursor:pointer; }
+  .calc { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:6px 0 12px; } .calc label { font-size:13.5px; font-weight:700; }
   .msg-card { background:var(--claro); border:1px solid var(--linha); border-radius:12px; padding:14px 16px; margin:0 0 12px; }
   .msg-card .msg-cab { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
   .msg-card .msg-cab b { font-size:15px; } .msg-card .quando { font-size:13px; color:var(--texto); margin:2px 0 8px; }
@@ -915,7 +925,7 @@ const CONFIG = {
       el('h1', {}, 'Olá, ' + C.mentorado + '.'),
       el('p', { class: 'objetivo' }, (D.cliente || {}).boasVindas || 'Tudo da sua mentoria em um só lugar. Primeiro o seu briefing; com ele eu preparo a sua apresentação; depois vem a aplicação, etapa por etapa.'),
       el('div', { class: 'portal-cards' },
-        PLANOS.map(p => el('a', { class: 'pcard' + (p.novo ? ' urgente' : ''), href: '#' + (p.local || 'plano-' + p.id) }, el('span', { class: 'n' }, '!'), el('h3', {}, p.titulo), el('p', {}, p.resumo || ''), el('span', { class: 'pct' }, p.novo ? 'Novo · abra agora' : 'Abrir'))),
+        PLANOS.map(p => el('a', { class: 'pcard' + (p.novo ? ' urgente' : ''), href: '#' + (p.local || 'plano-' + p.id) }, el('span', { class: 'n' }, '!'), el('h3', {}, p.titulo), el('p', {}, p.resumo || ''), el('span', { class: 'pct' }, (p.novo ? 'Novo · abra agora' : 'Abrir') + (tarefasPlano(p).length ? ' · ' + contaTarefas(tarefasPlano(p)) + ' tarefas' : '')))),
         SEM_BRIEFING ? null : el('a', { class: 'pcard', href: '#briefing' }, el('span', { class: 'n' }, '1'), el('h3', {}, 'Briefing'), el('p', {}, 'As perguntas que dão início a tudo. Comece por aqui.'), el('span', { class: 'pct' }, pctBriefing() + '% respondido')),
         el('a', { class: 'pcard' + (travado() ? ' trava' : ''), href: '#apresentacao' }, el('span', { class: 'n' }, SEM_BRIEFING ? '1' : '2'), el('h3', {}, 'Apresentação'), el('p', {}, SEM_BRIEFING ? 'O que vamos construir juntos, do posicionamento aos primeiros criativos.' : 'O que vamos construir para você, montado a partir do seu briefing.'), el('span', { class: 'pct' }, travado() ? '🔒 Libera após o briefing' : C.apresentacao.liberada ? 'Disponível' : 'Em preparação')),
         el('a', { class: 'pcard' + (travado() ? ' trava' : ''), href: '#etapa-1' }, el('span', { class: 'n' }, SEM_BRIEFING ? '2' : '3'), el('h3', {}, 'Aplicação'), el('p', {}, (D.aplicacao || {}).descricao || 'As fichas de cada etapa, preenchidas ao longo dos 2 meses.'), el('span', { class: 'pct' }, travado() ? '🔒 Libera após o briefing' : C.aplicacao.liberada ? pa + '% preenchido' : 'Em preparação'))),
@@ -980,27 +990,80 @@ const CONFIG = {
     return PLANOS.filter(p => p.novo && atual !== dest(p)).map(p => el('a', { class: 'alerta-plano', href: '#' + dest(p) },
       el('span', { class: 'ponto' }), p.alerta || ('Novo: ' + p.titulo + '. Abra agora.'), p.alertaSub ? el('small', {}, p.alertaSub) : null));
   }
+  // tarefas que o mentorado marca: ficam salvas nas respostas dele
+  const tarefasDe = sec => (sec.checks || []).map(k => k.id).concat((sec.blocos || []).flatMap(tarefasDe));
+  const tarefasPlano = p => (p.secoes || []).flatMap(tarefasDe);
+  const contaTarefas = ids => ids.filter(k => val(k) === 'feito').length + ' de ' + ids.length;
+  const contador = (ids, sufixo) => el('span', { 'data-tarefas': ids.join(' '), 'data-sufixo': sufixo || '' }, contaTarefas(ids) + (sufixo || ''));
+  const largTarefas = ids => 'width:' + (ids.length ? Math.round(100 * ids.filter(k => val(k) === 'feito').length / ids.length) : 0) + '%';
+  function atualizarTarefas() {
+    document.querySelectorAll('[data-tarefas]').forEach(n => { n.textContent = contaTarefas(n.getAttribute('data-tarefas').split(' ')) + n.getAttribute('data-sufixo'); });
+    document.querySelectorAll('[data-barra]').forEach(n => { n.style.cssText = largTarefas(n.getAttribute('data-barra').split(' ')); });
+  }
+  function barraPlano(p) {
+    const ids = tarefasPlano(p); if (!ids.length) return null;
+    return el('div', { class: 'barra-geral' }, el('div', { class: 'barra', style: 'background:var(--linha)' }, el('div', { 'data-barra': ids.join(' '), style: largTarefas(ids) })), contador(ids, ' tarefas'));
+  }
+  const numTarefas = sec => { const ids = tarefasDe(sec); return ids.length ? contador(ids) : null; };
+  function caixa(k, ...rot) {
+    const i = el('input', { type: 'checkbox' }); i.checked = val(k) === 'feito';
+    i.addEventListener('change', () => { set(k, i.checked ? 'feito' : ''); atualizarTarefas(); });
+    return el('label', {}, i, rot);
+  }
+  function placar(pl) {
+    const box = el('div', {});
+    const desenhar = () => {
+      const n = Math.min(200, Number(val(pl.id + '_n')) || pl.linhas || 3);
+      box.replaceChildren(...Array.from({ length: n }, (_, i) => el('div', { class: 'placar' }, entrada(`${pl.id}_${i + 1}_nome`, 'Bota ' + (i + 1) + ': modelo e cor', false),
+        el('div', { class: 'placar-g' }, pl.colunas.map((c, j) => caixa(`${pl.id}_${i + 1}_${j + 1}`, el('span', {}, c)))))),
+        el('button', { class: 'btn sec', type: 'button', onclick: () => { set(pl.id + '_n', String(n + 1)); desenhar(); } }, '+ Adicionar outra bota'));
+    };
+    desenhar(); return box;
+  }
+  function calculadora(k) {
+    const cs = [['preco', 'Preço de venda (R$)', '359,90'], ['custo', 'Custo da bota (R$)', '200'], ['imposto', 'Imposto (%)', '6'], ['caixa', 'Embalagem e outros (R$)', '5'], ['frete', 'Frete que o Mercado Livre cobra de você (R$)', '0']];
+    const num = (c, pad) => { const t = String(val(k + c) || pad).replace(/[^0-9.,]/g, ''); return Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t) || 0; };
+    const corpo = el('tbody', {}); const rs = v => 'R$ ' + v.toFixed(2).replace('.', ',');
+    const fazer = () => {
+      const v = Object.fromEntries(cs.map(([c, , d]) => [c, num(c, d)])), p = v.preco;
+      const shopee = p < 80 ? p * .2 + 4 : p * .14 + (p < 100 ? 16 : p < 200 ? 20 : 26);
+      const l = [['Shopee', shopee], ['Mercado Livre Clássico' + (v.frete ? '' : ' (falta o frete)'), p * .14 + v.frete], ['Mercado Livre Premium' + (v.frete ? '' : ' (falta o frete)'), p * .19 + v.frete], ['TikTok Shop', p < 50 ? p * .1 + 4 : p * .06 + 6], ['TikTok Shop com programa de frete', (p < 50 ? p * .1 + 4 : p * .06 + 6) + Math.min(50, p * .06)], ['Netshoes (estimativa)', p * .2 + 2.49]];
+      corpo.replaceChildren(...l.map(([n, t]) => { const s = p - t - v.custo - v.caixa - p * v.imposto / 100; return el('tr', {}, el('td', {}, n), el('td', { style: 'white-space:nowrap' }, rs(t)), el('td', { style: 'white-space:nowrap;font-weight:700;color:' + (s > 0 ? '#1F6B3A' : '#B3261E') }, rs(s))); }));
+    };
+    const campos = cs.map(([c, r, d]) => { const e = entrada(k + c, d, false, r); e.inputMode = 'decimal'; e.addEventListener('input', fazer); return el('label', {}, r, e); });
+    fazer();
+    return el('div', {}, el('div', { class: 'calc' }, campos), el('div', { class: 'plano-tab-wrap' }, el('table', { class: 'plano-tab' }, el('thead', {}, el('tr', {}, ['Onde', 'Taxas', 'Sobra para você'].map(h => el('th', {}, h)))), corpo)));
+  }
   function renderSecaoPlano(sec) {
     const c = [];
+    if (sec.sub) c.push(el('div', { class: 'plano-sub' }, sec.sub));
     if (sec.destaque) c.push(el('div', { class: 'plano-destaque' }, sec.destaque));
     if (sec.texto) String(sec.texto).split(/\n\s*\n/).forEach(t => c.push(el('p', { style: 'white-space:pre-wrap' }, t)));
     if (Array.isArray(sec.passos) && sec.passos.length) c.push(el('ol', {}, sec.passos.map(x => Array.isArray(x) ? el('li', {}, el('b', {}, x[0]), x[1] ? ' ' + x[1] : '') : el('li', {}, x))));
     if (Array.isArray(sec.itens) && sec.itens.length) c.push(el('ul', {}, sec.itens.map(x => Array.isArray(x) ? el('li', {}, el('b', {}, x[0]), x[1] ? ' ' + x[1] : '') : el('li', {}, x))));
+    if (Array.isArray(sec.links)) c.push(el('div', { class: 'plano-links' }, sec.links.map(([t, u]) => el('a', { href: u, target: '_blank', rel: 'noopener' }, t))));
+    if (Array.isArray(sec.videos)) c.push(el('div', { class: 'plano-videos' }, sec.videos.map(v => el('figure', { class: 'plano-fig' }, el('video', { src: v.src, poster: v.poster, controls: '', playsinline: '', preload: 'none', width: 720, height: 1280, 'aria-label': v.legenda || 'Vídeo de exemplo' }), v.legenda ? el('figcaption', {}, v.legenda) : null))));
+    if (Array.isArray(sec.imagens)) sec.imagens.forEach(g => c.push(el('figure', { class: 'plano-fig' }, el('img', { src: g.src, alt: g.alt || '', loading: 'lazy', width: g.w, height: g.h }), g.legenda ? el('figcaption', {}, g.legenda) : null)));
+    if (sec.calculadora) c.push(calculadora(sec.calculadora));
+    if (sec.placar) c.push(placar(sec.placar));
     if (sec.tabela && Array.isArray(sec.tabela.linhas)) c.push(el('div', { class: 'plano-tab-wrap' }, el('table', { class: 'plano-tab' },
       el('thead', {}, el('tr', {}, (sec.tabela.cab || []).map(h => el('th', {}, h)))), el('tbody', {}, sec.tabela.linhas.map(l => el('tr', {}, l.map(v => el('td', {}, v == null ? '' : String(v)))))))));
+    if (Array.isArray(sec.checks) && sec.checks.length) c.push(el('ul', { class: 'plano-check' }, sec.checks.map(k => el('li', {}, caixa(k.id, el('span', {}, el('b', {}, k.t), k.d ? el('small', {}, k.d) : null))))));
     if (Array.isArray(sec.mensagens)) sec.mensagens.forEach(m => c.push(el('div', { class: 'msg-card' },
       el('div', { class: 'msg-cab' }, el('b', {}, m.rotulo || ''), el('button', { class: 'btn-copiar', type: 'button', onclick: () => {
         const ok = () => toast('Texto copiado'); try { navigator.clipboard.writeText(m.texto).then(ok, () => toast('Selecione e copie o texto')); } catch (e) { toast('Selecione e copie o texto'); } } }, 'Copiar')),
       m.quando ? el('p', { class: 'quando' }, m.quando) : null, el('p', { class: 'msg-txt' }, m.texto || ''))));
     if (sec.depois) String(sec.depois).split(/\n\s*\n/).forEach(t => c.push(el('p', { style: 'white-space:pre-wrap' }, t)));
+    if (Array.isArray(sec.blocos)) sec.blocos.forEach(b => c.push(...renderSecaoPlano(b)));
     return c;
   }
   function planoNaEtapa(s) {
     return PLANOS.filter(p => p.local === 'etapa-' + s.id).map(p => el('div', { class: 'plano-resposta' },
       el('div', { class: 'eyebrow' }, p.eyebrow || 'Resposta do seu mentor'), el('h2', {}, p.titulo),
       String(p.intro || '').split(/\n\s*\n/).filter(Boolean).map(t => el('p', { class: 'prop-texto' }, t)),
-      (p.secoes || []).map((sec, i) => el('details', { class: 'modulo', open: i < 2 ? 'open' : null },
-        el('summary', {}, el('span', { class: 'mod-tit' }, el('span', { class: 'mod-num' }, String(i + 1).padStart(2, '0') + ' '), sec.titulo), el('span', { class: 'mod-pct' }, el('span', { class: 'seta' }, '›'))),
+      barraPlano(p),
+      (p.secoes || []).map((sec, i) => el('details', { class: 'modulo', open: i < (p.abertas == null ? 2 : p.abertas) ? 'open' : null },
+        el('summary', {}, el('span', { class: 'mod-tit' }, el('span', { class: 'mod-num' }, String(i + 1).padStart(2, '0') + ' '), sec.titulo), el('span', { class: 'mod-pct' }, numTarefas(sec), el('span', { class: 'seta' }, '›'))),
         el('div', { class: 'mod-corpo plano-sec' }, renderSecaoPlano(sec)))),
       p.fechamento ? el('div', { class: 'mentor', style: 'margin-top:10px' }, el('div', { class: 'lbl' }, 'Do seu mentor', badge('M')), el('p', { class: 'prop-texto' }, p.fechamento)) : null));
   }
@@ -1008,8 +1071,9 @@ const CONFIG = {
     return el('div', {},
       el('div', { class: 'etapa-cab' }, el('div', { class: 'eyebrow' }, p.eyebrow || 'Preparado pelo seu mentor'), el('h1', {}, p.titulo),
         String(p.intro || '').split(/\n\s*\n/).filter(Boolean).map(t => el('p', { class: 'objetivo' }, t))),
+      barraPlano(p),
       (p.secoes || []).map((sec, i) => el('details', { class: 'modulo', open: 'open' },
-        el('summary', {}, el('span', { class: 'mod-tit' }, el('span', { class: 'mod-num' }, String(i + 1).padStart(2, '0') + ' '), sec.titulo), el('span', { class: 'mod-pct' }, el('span', { class: 'seta' }, '›'))),
+        el('summary', {}, el('span', { class: 'mod-tit' }, el('span', { class: 'mod-num' }, String(i + 1).padStart(2, '0') + ' '), sec.titulo), el('span', { class: 'mod-pct' }, numTarefas(sec), el('span', { class: 'seta' }, '›'))),
         el('div', { class: 'mod-corpo plano-sec' }, renderSecaoPlano(sec)))),
       p.fechamento ? el('div', { class: 'mentor', style: 'margin-top:10px' }, el('div', { class: 'lbl' }, 'Do seu mentor', badge('M')), el('p', { class: 'prop-texto' }, p.fechamento)) : null);
   }
